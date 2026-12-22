@@ -288,8 +288,18 @@ function newKey() {
   if (!k) { k = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join(''); store.set('newKey', k); }
   return k;
 }
+// 앱 안에 든 브라우저는 clipboard API를 막아 두기도 해서 옛 방식으로 한 번 더 해 본다.
+function copyOld(t) {
+  const a = document.createElement('textarea');
+  a.value = t; a.style.cssText = 'position:fixed;top:0;opacity:0';
+  (document.querySelector('dialog[open]') || document.body).append(a);
+  a.select();
+  try { return document.execCommand('copy'); } catch { return false; } finally { a.remove(); }
+}
 async function copy(t, done) {
-  try { await navigator.clipboard.writeText(t); toast(done); } catch { toast('복사하지 못했어요. 크롬에서 열어 주세요.'); }
+  let ok = true;
+  try { await navigator.clipboard.writeText(t); } catch { ok = copyOld(t); }
+  toast(ok ? done : '복사하지 못했어요. 크롬에서 열어 주세요.');
 }
 let code = '';
 function screen() {
