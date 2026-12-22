@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>나의 일정·할 일</title>
+<meta name="theme-color" content="#2342c8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a2f8f" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button id="prev" class="ic" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="month"></h1>
+  <button id="next" class="ic" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <span class="sp"></span>
+  <button id="today">오늘</button>
+  <button id="gear" class="ic" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+</header>
+<p id="status" role="status"></p>
+
+<main id="app" data-tab="cal">
+  <section id="cal">
+    <div class="wk head"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+    <div id="grid"></div>
+  </section>
+  <section id="day"><h2 id="dayT"></h2><ul id="dayL"></ul></section>
+  <section id="todo"><h2>할 일</h2><div id="todoL"></div></section>
+</main>
+
+<main id="setup" hidden>
+  <h2>구글 캘린더와 연결하기</h2>
+  <p>처음 한 번만 하면 돼요. 컴퓨터에서 하면 더 편해요.</p>
+  <ol>
+    <li><b>연결 코드를 복사해요.</b>
+      <button id="copyCode" class="pri">연결 코드 복사</button></li>
+    <li><b>구글에서 새 프로젝트를 열고 붙여 넣어요.</b>
+      <a class="btn" href="https://script.google.com/create" target="_blank" rel="noopener">Apps Script 열기</a>
+      <small>화면에 있던 글자를 모두 지우고 붙여 넣은 다음, 저장(디스크 모양)을 눌러요.</small></li>
+    <li><b>웹 앱으로 배포해요.</b>
+      <small>오른쪽 위 <em>배포</em> → <em>새 배포</em> → 톱니바퀴에서 <em>웹 앱</em>을 골라요.</small>
+      <small>실행 계정은 <em>나</em>, 액세스 권한은 <em>모든 사용자</em>로 두고 <em>배포</em>를 눌러요. 주소와 비밀 키를 둘 다 가진 기기만 일정을 볼 수 있어요.</small>
+      <small><em>액세스 승인</em>에서 내 계정을 골라요. "확인하지 않은 앱"이라고 나오면 방금 직접 만든 코드라서 그런 것이니, <em>고급</em> → <em>이동</em>을 누르고 허용해요.</small></li>
+    <li><b>마지막에 나온 웹 앱 URL을 붙여 넣어요.</b>
+      <form id="conn"><input id="url" type="text" inputmode="url" autocomplete="off" aria-label="웹 앱 URL 또는 연결 주소" placeholder="https://script.google.com/…/exec"><button class="pri">연결하기</button></form>
+      <p id="connErr" class="err" role="alert"></p></li>
+  </ol>
+  <p class="note">이미 연결한 기기가 있으면 그 기기의 설정에서 QR 코드를 찍거나, 연결 주소를 위 칸에 붙여 넣으세요.</p>
+</main>
+
+<button id="fab" aria-label="새로 만들기"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav>
+  <button data-tab="cal"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>달력</button>
+  <button data-tab="todo"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/></svg>할 일 <i id="cnt"></i></button>
+</nav>
+
+<dialog id="edit" aria-labelledby="eT">
+  <form id="frm" method="dialog" autocomplete="off">
+    <h2 id="eT"></h2>
+    <div class="seg" id="seg"><button type="button" data-k="ev">일정</button><button type="button" data-k="td">할 일</button></div>
+    <label for="fN">제목</label><input id="fN" type="text" required maxlength="300">
+    <label class="chk"><input id="fA" type="checkbox"> 종일</label>
+    <div class="when"><label for="fS" id="lS">시작</label><input id="fS" type="date" required><input id="fSt" type="time" aria-label="시작 시각"></div>
+    <div class="when"><label for="fE" id="lE">종료</label><input id="fE" type="date" required><input id="fEt" type="time" aria-label="종료 시각"></div>
+    <label for="fP">장소</label><input id="fP" type="text">
+    <label for="fD">메모</label><textarea id="fD" rows="3"></textarea>
+    <p class="note" id="eNote"></p>
+    <p class="err" id="eErr" role="alert"></p>
+    <div class="acts"><button type="button" id="del" class="del">삭제</button><span class="sp"></span><button type="button" id="cancel">취소</button><button id="save" class="pri">저장</button></div>
+  </form>
+</dialog>
+
+<dialog id="prefs" aria-labelledby="pT">
+  <h2 id="pT">설정</h2>
+  <button id="inst" class="pri wide" hidden>홈 화면에 앱 설치</button>
+  <button id="reload" class="wide">지금 새로고침</button>
+  <button id="share" class="wide">다른 기기 연결</button>
+  <div id="qr" hidden><div id="qrImg"></div><p class="note">다른 기기의 카메라로 찍고 크롬으로 여세요. 이 QR을 가진 사람은 내 일정을 보고 고칠 수 있으니 남에게 보내지 마세요.</p><button id="copyLink" class="wide">연결 주소 복사</button></div>
+  <button id="off" class="wide del">이 기기에서 연결 끊기</button>
+  <p class="note">알림은 구글 캘린더 앱에서 와요. 할 일은 1주 전과 1일 전에 알려 줘요.</p>
+  <div class="acts"><span class="sp"></span><button id="pClose">닫기</button></div>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="vendor/qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

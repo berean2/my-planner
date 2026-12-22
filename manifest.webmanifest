@@ -1,0 +1,17 @@
+{
+  "name": "나의 일정·할 일",
+  "short_name": "일정·할 일",
+  "description": "구글 캘린더와 함께 움직이는 일정과 할 일 앱",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2342c8",
+  "theme_color": "#2342c8",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
